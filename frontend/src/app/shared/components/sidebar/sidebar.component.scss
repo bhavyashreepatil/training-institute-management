@@ -2,6 +2,7 @@
   width: var(--institute-sidebar-width, 260px);
   min-height: 100vh;
   flex-shrink: 0;
+  background-color: var(--institute-navy, #0f172a) !important;
   transition: transform 0.2s ease-in-out;
 }
 

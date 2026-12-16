@@ -78,4 +78,22 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
           AND e.status <> com.institute.management.enums.EnrolmentStatus.DROPPED
         """)
     BigDecimal findAverageAttendanceByBatchId(@Param("batchId") Long batchId);
+
+    @Query("""
+        SELECT c.id, c.courseCode, c.title, COUNT(e.id)
+        FROM Course c
+        LEFT JOIN Batch b ON b.course = c
+        LEFT JOIN Enrolment e ON e.batch = b
+        GROUP BY c.id, c.courseCode, c.title
+        ORDER BY COUNT(e.id) DESC, c.title ASC
+        """)
+    List<Object[]> countEnrolmentsGroupedByCourse();
+
+    @Query("""
+        SELECT YEAR(e.enrolmentDate), MONTH(e.enrolmentDate), COUNT(e.id)
+        FROM Enrolment e
+        GROUP BY YEAR(e.enrolmentDate), MONTH(e.enrolmentDate)
+        ORDER BY YEAR(e.enrolmentDate) ASC, MONTH(e.enrolmentDate) ASC
+        """)
+    List<Object[]> countEnrolmentsGroupedByMonth();
 }

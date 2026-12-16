@@ -1,0 +1,176 @@
+<app-page-header
+  title="Analytics Dashboard"
+  subtitle="Database-backed insights on enrolments by course, active batch occupancy, and monthly trends."
+>
+  <div actions class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadAnalytics()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </button>
+  </div>
+</app-page-header>
+
+@if (loading) {
+  <app-loading-indicator message="Loading analytics metrics..." />
+} @else if (errorMessage) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+    <span><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadAnalytics()">Retry</button>
+  </div>
+} @else if (summary) {
+  @if (!hasSummaryData) {
+    <div class="card mb-4">
+      <div class="card-body">
+        <app-empty-state
+          icon="bi-bar-chart-line"
+          title="No analytics data available yet"
+          description="Add students, courses, batches, and enrolments to view live analytics."
+        />
+      </div>
+    </div>
+  } @else {
+    <section aria-label="Summary metrics" class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100 p-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold">TOTAL STUDENTS</span>
+            <span class="kpi-icon bg-primary-subtle text-primary rounded-2"><i class="bi bi-people"></i></span>
+          </div>
+          <div class="fs-2 fw-bold text-dark">{{ summary.totalStudents }}</div>
+          <div class="small text-muted">Unique registered students</div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100 p-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold">TOTAL COURSES</span>
+            <span class="kpi-icon bg-info-subtle text-info-emphasis rounded-2"><i class="bi bi-book"></i></span>
+          </div>
+          <div class="fs-2 fw-bold text-dark">{{ summary.totalCourses }}</div>
+          <div class="small text-muted">Courses in catalog</div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100 p-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold">TOTAL BATCHES</span>
+            <span class="kpi-icon bg-warning-subtle text-warning-emphasis rounded-2"><i class="bi bi-calendar2-week"></i></span>
+          </div>
+          <div class="fs-2 fw-bold text-dark">{{ summary.totalBatches }}</div>
+          <div class="small text-muted">Scheduled cohorts</div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100 p-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold">TOTAL ENROLMENTS</span>
+            <span class="kpi-icon bg-success-subtle text-success rounded-2"><i class="bi bi-clipboard-check"></i></span>
+          </div>
+          <div class="fs-2 fw-bold text-dark">{{ summary.totalEnrolments }}</div>
+          <div class="small text-muted">Recorded batch enrolments</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Analytics charts" class="row g-4">
+      <div class="col-lg-7">
+        <div class="card h-100">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Student Enrolments by Course</h2>
+            <small class="text-muted">Total enrolment records grouped by course</small>
+          </div>
+          <div class="card-body">
+            @if (courseEnrolments.length === 0) {
+              <app-empty-state
+                icon="bi-bar-chart"
+                title="No course enrolment data"
+                description="Course enrolment counts will appear once courses and enrolments exist."
+              />
+            } @else {
+              <div class="chart-container">
+                <canvas #courseBarCanvas aria-label="Student enrolments by course bar chart"></canvas>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card h-100">
+          <div class="card-header bg-white py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h6 fw-bold mb-0">Batch Occupancy</h2>
+              <small class="text-muted">Occupied vs available seats (ongoing &amp; upcoming)</small>
+            </div>
+            @if (batchOccupancy.length > 0) {
+              <select
+                class="form-select form-select-sm w-auto"
+                aria-label="Filter batch occupancy"
+                [(ngModel)]="selectedBatchId"
+                (ngModelChange)="onBatchSelectionChange()"
+              >
+                <option value="ALL">All Active Batches</option>
+                @for (batch of batchOccupancy; track batch.batchId) {
+                  <option [ngValue]="batch.batchId">{{ batch.batchName }}</option>
+                }
+              </select>
+            }
+          </div>
+          <div class="card-body">
+            @if (overCapacityBatches.length > 0) {
+              <div class="alert alert-warning py-2 px-3 small mb-3" role="alert">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                <strong>Capacity notice:</strong>
+                @for (batch of overCapacityBatches; track batch.batchId; let last = $last) {
+                  <span>{{ batch.batchName }} ({{ batch.occupiedSeats }}/{{ batch.maxCapacity }} seats){{ last ? '' : ', ' }}</span>
+                }
+                exceeds configured max capacity.
+              </div>
+            }
+
+            @if (batchOccupancy.length === 0) {
+              <app-empty-state
+                icon="bi-pie-chart"
+                title="No active batches"
+                description="Batch occupancy appears when ongoing or upcoming batches exist."
+              />
+            } @else {
+              <div class="chart-container">
+                <canvas #batchDoughnutCanvas aria-label="Batch occupancy doughnut chart"></canvas>
+              </div>
+              <div class="d-flex justify-content-center gap-4 mt-3 small text-muted">
+                <span><strong>{{ selectedOccupancySummary.occupied }}</strong> occupied</span>
+                <span><strong>{{ selectedOccupancySummary.available }}</strong> available</span>
+                <span><strong>{{ selectedOccupancySummary.capacity }}</strong> capacity</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Monthly Enrolment Trend</h2>
+            <small class="text-muted">Chronological enrolment count by enrolment date</small>
+          </div>
+          <div class="card-body">
+            @if (monthlyEnrolments.length === 0) {
+              <app-empty-state
+                icon="bi-graph-up"
+                title="No monthly enrolment history"
+                description="Monthly trends will appear once enrolments are recorded."
+              />
+            } @else {
+              <div class="chart-container chart-container-wide">
+                <canvas #monthlyLineCanvas aria-label="Monthly enrolment trend line chart"></canvas>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+}

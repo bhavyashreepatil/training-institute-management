@@ -1,3 +1,4 @@
+
 package com.institute.management.config;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -13,22 +14,21 @@ public class CorsConfig implements WebMvcConfigurer {
     private final String[] allowedOrigins;
 
     public CorsConfig(
-        @Value("${app.cors.allowed-origins:http://localhost:4200,http://127.0.0.1:4200}")
-        String allowedOriginsProperty
+            @Value("${app.cors.allowed-origins:http://localhost:4200,http://127.0.0.1:4200,https://*.devtunnels.ms}")
+            String allowedOriginsProperty
     ) {
         this.allowedOrigins = Arrays.stream(allowedOriginsProperty.split(","))
-            .map(String::trim)
-            .filter(origin -> !origin.isEmpty())
-            .toArray(String[]::new);
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toArray(String[]::new);
     }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-            .allowedOrigins(allowedOrigins)
-            .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-            .allowedHeaders("*")
-            .allowCredentials(true)
-            .maxAge(3600);
+                .allowedOriginPatterns(this.allowedOrigins)
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .maxAge(3600);
     }
 }

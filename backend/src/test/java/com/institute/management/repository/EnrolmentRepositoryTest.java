@@ -155,4 +155,46 @@ class EnrolmentRepositoryTest {
         assertThat(enrolmentRepository.findAverageAttendanceByBatchId(batch.getId()))
             .isEqualByComparingTo(new BigDecimal("85.00"));
     }
+
+    @Test
+    void shouldAggregateCourseAndMonthlyEnrolmentsIncludingZeroCourseCounts() {
+        courseRepository.saveAndFlush(Course.builder()
+            .courseCode("CRS-EMPTY-999")
+            .title("Zero Enrolment Course")
+            .durationWeeks(8)
+            .fee(new BigDecimal("20000.00"))
+            .active(true)
+            .build());
+
+        enrolmentRepository.saveAndFlush(Enrolment.builder()
+            .student(studentOne)
+            .batch(batch)
+            .enrolmentDate(LocalDate.of(2026, 9, 15))
+            .status(EnrolmentStatus.ENROLLED)
+            .attendancePercentage(new BigDecimal("90.00"))
+            .build());
+        enrolmentRepository.saveAndFlush(Enrolment.builder()
+            .student(studentTwo)
+            .batch(batch)
+            .enrolmentDate(LocalDate.of(2026, 10, 5))
+            .status(EnrolmentStatus.ENROLLED)
+            .attendancePercentage(new BigDecimal("85.00"))
+            .build());
+
+        var courseRows = enrolmentRepository.countEnrolmentsGroupedByCourse();
+        assertThat(courseRows).hasSize(2);
+        assertThat(courseRows.get(0)[2]).isEqualTo("Full-Stack Java");
+        assertThat(((Number) courseRows.get(0)[3]).longValue()).isEqualTo(2L);
+        assertThat(courseRows.get(1)[2]).isEqualTo("Zero Enrolment Course");
+        assertThat(((Number) courseRows.get(1)[3]).longValue()).isEqualTo(0L);
+
+        var monthRows = enrolmentRepository.countEnrolmentsGroupedByMonth();
+        assertThat(monthRows).hasSize(2);
+        assertThat(((Number) monthRows.get(0)[0]).intValue()).isEqualTo(2026);
+        assertThat(((Number) monthRows.get(0)[1]).intValue()).isEqualTo(9);
+        assertThat(((Number) monthRows.get(0)[2]).longValue()).isEqualTo(1L);
+        assertThat(((Number) monthRows.get(1)[0]).intValue()).isEqualTo(2026);
+        assertThat(((Number) monthRows.get(1)[1]).intValue()).isEqualTo(10);
+        assertThat(((Number) monthRows.get(1)[2]).longValue()).isEqualTo(1L);
+    }
 }

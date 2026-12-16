@@ -21,6 +21,7 @@ export class SidebarComponent {
 
   readonly navItems: readonly SidebarNavItem[] = [
     { label: 'Dashboard', route: '/dashboard', icon: 'bi-speedometer2' },
+    { label: 'Analytics', route: '/analytics', icon: 'bi-bar-chart-line' },
     { label: 'Courses', route: '/courses', icon: 'bi-book' },
     { label: 'Trainers', route: '/trainers', icon: 'bi-person-badge' },
     { label: 'Students', route: '/students', icon: 'bi-people' },

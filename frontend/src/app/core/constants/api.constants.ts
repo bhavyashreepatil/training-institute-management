@@ -6,5 +6,9 @@ export const API_ENDPOINTS = {
   STUDENTS: `${API_BASE_URL}/students`,
   BATCHES: `${API_BASE_URL}/batches`,
   ENROLMENTS: `${API_BASE_URL}/enrolments`,
-  DASHBOARD_SUMMARY: `${API_BASE_URL}/dashboard/summary`
+  DASHBOARD_SUMMARY: `${API_BASE_URL}/dashboard/summary`,
+  ANALYTICS_SUMMARY: `${API_BASE_URL}/analytics/summary`,
+  ANALYTICS_COURSE_ENROLMENTS: `${API_BASE_URL}/analytics/course-enrolments`,
+  ANALYTICS_BATCH_OCCUPANCY: `${API_BASE_URL}/analytics/batch-occupancy`,
+  ANALYTICS_MONTHLY_ENROLMENTS: `${API_BASE_URL}/analytics/monthly-enrolments`
 } as const;

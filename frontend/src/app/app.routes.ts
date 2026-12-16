@@ -16,6 +16,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent)
       },
+      {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./features/analytics-dashboard/analytics-dashboard.component').then(
+            (m) => m.AnalyticsDashboardComponent
+          )
+      },
       // Courses
       {
         path: 'courses',
