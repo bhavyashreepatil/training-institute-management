@@ -1,1 +1,3 @@
-window.__APP_CONFIG__ = {"apiBaseUrl":"http://localhost:8080/api/v1"};
+window.__APP_CONFIG__ = {
+  "apiBaseUrl": "https://training-institute-api.onrender.com/api/v1"
+};
